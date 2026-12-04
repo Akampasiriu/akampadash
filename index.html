@@ -891,6 +891,19 @@ tr:hover td{background:rgba(0,0,0,.02)}
 
 <script>
 // ── Date
+// Temporary migration: do not query the previous backend until login is verified.
+let backendSessionVerified = false;
+const akampaNativeFetch = window.fetch.bind(window);
+window.fetch = function(input, init) {
+  const url = new URL(typeof input === 'string' ? input : input.url, location.href);
+  if (url.origin === 'https://rarelookingorca-n8n.cloudfy.live') {
+    const publicAuth = /\/akampa\/auth\/(login|verify)$/.test(url.pathname);
+    if (!publicAuth && !backendSessionVerified) {
+      return Promise.resolve(new Response(JSON.stringify({ok:false,message:'Faça login para acessar os dados.'}), {status:401,headers:{'Content-Type':'application/json'}}));
+    }
+  }
+  return akampaNativeFetch(input, init);
+};
 const TODAY = new Date();
 function brlN(v){ v=Math.round((Number(v)||0)*100)/100; return Number.isInteger(v)?v.toLocaleString('pt-BR'):v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function exportarReservas(){
@@ -1137,6 +1150,8 @@ function setUserUI(s){
 }
 
 function showDashboard(s){
+  backendSessionVerified = true;
+  loadReservationsFromAPI();
   document.getElementById('auth-overlay').classList.add('hidden');
   setUserUI(s);
   _setRelLabel(); // garante label do mês visível
@@ -1159,9 +1174,9 @@ async function checkAuth(){
       document.getElementById('auth-overlay').classList.remove('hidden');
     }
   } catch(e){
-    // offline — se tem sessão local, deixa entrar
-    if(s.token) showDashboard(s);
-    else document.getElementById('auth-overlay').classList.remove('hidden');
+    backendSessionVerified = false;
+    clearSession();
+    document.getElementById('auth-overlay').classList.remove('hidden');
   }
 }
 
@@ -1226,6 +1241,8 @@ async function doRegister(){
 }
 
 function doLogout(){
+  backendSessionVerified = false;
+  reservations = [];
   clearSession();
   document.getElementById('auth-overlay').classList.remove('hidden');
   document.getElementById('login-username').value='';
@@ -1298,7 +1315,6 @@ async function loadReservationsFromAPI(){
     }
   }catch(e){ console.error('[Akampa] API erro:', e.message); }
 }
-loadReservationsFromAPI();
 checkAuth();
 
 // ── Avatar color
