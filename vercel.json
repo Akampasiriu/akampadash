@@ -5,7 +5,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "connect-src 'self' https://rarelookingorca-n8n.cloudfy.live"
+          "value": "connect-src 'self' https://rarelookingorca-n8n.cloudfy.live https://akampareservas.app.n8n.cloud"
         }
       ]
     },
