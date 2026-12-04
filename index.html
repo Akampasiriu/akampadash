@@ -315,11 +315,12 @@ tr:hover td{background:rgba(0,0,0,.02)}
     </div>
     <div class="topbar-actions">
       <button class="btn btn-ghost" onclick="exportarReservas()">⬇ Exportar</button>
-      <button class="btn btn-primary" onclick="openModal()">+ Nova reserva</button>
+      <button class="btn btn-primary" disabled title="Consulta temporária da planilha">+ Nova reserva</button>
     </div>
   </div>
 
   <div class="content">
+    <div id="migration-state" role="status" style="margin-bottom:14px;padding:12px;border:1px solid var(--border);background:var(--accent-lt);border-radius:8px;color:var(--fg)">Base da planilha · aguardando autenticação. Consulta temporária; alterações desativadas.</div>
 
     <!-- ══ PAINEL ══ -->
     <div class="view active" id="view-painel">
@@ -450,7 +451,7 @@ tr:hover td{background:rgba(0,0,0,.02)}
 
     <!-- ══ FINANCEIRO ══ -->
     <div class="view" id="view-financeiro">
-      <div class="section-hd"><h2>Financeiro</h2><p>Receitas, gastos e resultado do período</p></div>
+      <div class="section-hd"><h2>Financeiro</h2><p>Receitas importadas da planilha. Despesas e cantina ainda não integradas.</p></div>
       <div class="stats-grid" style="margin-bottom:20px">
         <div class="stat-card"><div class="stat-header"><span class="stat-label">Receita confirmada</span><span class="stat-icon green">✓</span></div><div class="stat-value" style="font-size:22px" id="fin-confirmed">R$ 0</div><div class="stat-sub" id="fin-confirmed-sub">reservas já pagas</div></div>
         <div class="stat-card"><div class="stat-header"><span class="stat-label">A receber</span><span class="stat-icon amber">⏳</span></div><div class="stat-value" style="font-size:22px" id="fin-pending">R$ 0</div><div class="stat-sub" id="fin-pending-sub">saldo pendente</div></div>
@@ -550,7 +551,7 @@ tr:hover td{background:rgba(0,0,0,.02)}
           </tbody></table><div style="font-size:11px;color:var(--fg-muted);margin-top:8px">Baixa 3+ noites: R$60/p/noite · Alta 3+ noites: R$80/p/noite<br>Criança paga como pessoa</div></div>
         </div>
         <div class="card">
-          <div class="card-header"><span class="card-title">🚐 Motorhome / Trailer</span><span class="card-badge" style="background:var(--warn-lt);color:var(--warn)">por hospedagem</span></div>
+          <div class="card-header"><span class="card-title">🚐 Gramado · Van / Motorhome / Trailer</span><span class="card-badge" style="background:var(--warn-lt);color:var(--warn)">por hospedagem</span></div>
           <div style="padding:14px 20px 18px"><table style="width:100%"><thead><tr><th style="padding:0 0 10px">Temporada</th><th style="padding:0 0 10px;text-align:right">1 pessoa</th><th style="padding:0 0 10px;text-align:right">2 pessoas</th></tr></thead><tbody>
             <tr><td style="padding:9px 0;border-top:1px solid var(--border);font-size:13px">🌿 Baixa — 1 diária</td><td style="padding:9px 0;border-top:1px solid var(--border);text-align:right;font-weight:700">R$ 170</td><td style="padding:9px 0;border-top:1px solid var(--border);text-align:right;font-weight:700">R$ 210</td></tr>
             <tr><td style="padding:9px 0;border-top:1px solid var(--border);font-size:13px">🌿 Baixa — 2 diárias</td><td style="padding:9px 0;border-top:1px solid var(--border);text-align:right;font-weight:700">R$ 310</td><td style="padding:9px 0;border-top:1px solid var(--border);text-align:right;font-weight:700">R$ 390</td></tr>
@@ -738,7 +739,7 @@ tr:hover td{background:rgba(0,0,0,.02)}
             <option value="">Selecionar…</option>
             <option value="glamping">⛺ Glamping</option>
             <option value="barraca">🏕 Barraca</option>
-            <option value="motorhome">🚐 Motorhome / Trailer</option>
+            <option value="motorhome">🚐 Gramado · Van / Motorhome / Trailer</option>
           </select>
         </div>
         <div class="form-group">
@@ -898,8 +899,8 @@ window.fetch = function(input, init) {
   const url = new URL(typeof input === 'string' ? input : input.url, location.href);
   if (url.origin === 'https://rarelookingorca-n8n.cloudfy.live') {
     const publicAuth = /\/akampa\/auth\/(login|verify)$/.test(url.pathname);
-    if (!publicAuth && !backendSessionVerified) {
-      return Promise.resolve(new Response(JSON.stringify({ok:false,message:'Faça login para acessar os dados.'}), {status:401,headers:{'Content-Type':'application/json'}}));
+    if (!publicAuth) {
+      return Promise.resolve(new Response(JSON.stringify({ok:false,message:'Modo consulta da planilha. O cadastro está temporariamente indisponível.'}), {status:503,headers:{'Content-Type':'application/json'}}));
     }
   }
   return akampaNativeFetch(input, init);
@@ -1067,7 +1068,7 @@ document.getElementById('f-checkout').min = '2026-10-30';
 const MESES_PT_EARLY=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 let relMesOffset=0;
 var chart2Init=false; // var para garantir escopo global em qualquer contexto
-const TOTAL_SPOTS=13;
+const TOTAL_SPOTS=14;
 const MESES_PT=MESES_PT_EARLY;
 let chart1=null,chart2=null; // declarados no topo: são usados antes do fim do script
 function getRelMes(){ const now=new Date(),d=new Date(now.getFullYear(),now.getMonth()+relMesOffset,1); return{y:d.getFullYear(),m:d.getMonth()}; }
@@ -1121,6 +1122,7 @@ const ALL_SPOTS = {
     {id:'BAR 03',emoji:'🏕',label:'BAR 03'},
     {id:'BAR 04',emoji:'🏕',label:'BAR 04'},
     {id:'BAR 05',emoji:'🏕',label:'BAR 05'},
+    {id:'BAR 06',emoji:'🏕',label:'BAR 06'},
   ],
   motorhome: [
     {id:'MH 01',emoji:'🚐',label:'MH 01'},
@@ -1301,19 +1303,21 @@ function saveReservations(){ try{localStorage.setItem('akampa_res',JSON.stringif
 // Carrega reservas da API (substitui dados locais)
 async function loadReservationsFromAPI(){
   try{
-    const res = await fetch(`${API_BASE}/akampa/reservas?_=${Date.now()}`, {signal: AbortSignal.timeout(8000)});
+    if(!backendSessionVerified) return;
+    const session=getSession();
+    const res = await fetch('https://akampareservas.app.n8n.cloud/webhook/akampa-planilha-reservas', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:session?.token}),signal:AbortSignal.timeout(20000),cache:'no-store'});
     if(!res.ok) throw new Error('HTTP '+res.status);
     const data = await res.json();
-    console.log('[Akampa] API reservas →', JSON.stringify(data).slice(0,200));
+    if(!data.ok || !Array.isArray(data.reservas)) throw new Error('Resposta inválida da base privada');
     if(data.ok && Array.isArray(data.reservas)){
       reservations = data.reservas.map(normalizeRes);
-      if(typeof carregarCantina==='function') carregarCantina(true);
-      console.log('[Akampa] reservations carregadas:', reservations.length, reservations.map(r=>r.checkin));
+      document.getElementById('migration-state').textContent = 'Base da planilha · '+reservations.length+' reservas carregadas. Consulta temporária: gastos e cantina ainda não integrados.';
+
       renderAll();
       // Garante atualização dos relatórios se já estiver nessa aba
       if(chart2Init){ updateRelatorios(); refreshChart2(); }
     }
-  }catch(e){ console.error('[Akampa] API erro:', e.message); }
+  }catch(e){ document.getElementById('migration-state').textContent='Não foi possível consultar a planilha. Atualize o painel ou tente entrar novamente.'; showToast('Falha ao consultar a base privada.','⚠️'); }
 }
 checkAuth();
 
@@ -1404,7 +1408,7 @@ function renderSpotMap(containerId,large=false){
   const sections=[
     {label:'🏔 Glamping (domes)',spots:ALL_SPOTS.glamping},
     {label:'🏕 Barracas',spots:ALL_SPOTS.barraca},
-    {label:'🚐 Motorhome / Trailer',spots:ALL_SPOTS.motorhome},
+    {label:'🚐 Gramado · Van / Motorhome / Trailer',spots:ALL_SPOTS.motorhome},
   ];
   el.innerHTML=sections.map(sec=>{
     const spotsHTML=sec.spots.map(s=>{
@@ -2704,7 +2708,6 @@ function renderAll(){
   renderHospedes();
   renderClientes();
   renderFinanceiro();
-  loadGastos();
   updateBadge();
   // Atualiza gráfico do painel principal
   if(chart1){
