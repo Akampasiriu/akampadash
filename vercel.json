@@ -5,6 +5,24 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
+          "value": "connect-src 'self' https://rarelookingorca-n8n.cloudfy.live"
+        }
+      ]
+    },
+    {
+      "source": "/chat.html",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "connect-src 'self'"
+        }
+      ]
+    },
+    {
+      "source": "/demos/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
           "value": "connect-src 'self'"
         }
       ]
