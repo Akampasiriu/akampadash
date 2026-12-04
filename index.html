@@ -551,7 +551,7 @@ tr:hover td{background:rgba(0,0,0,.02)}
           </tbody></table><div style="font-size:11px;color:var(--fg-muted);margin-top:8px">Baixa 3+ noites: R$60/p/noite · Alta 3+ noites: R$80/p/noite<br>Criança paga como pessoa</div></div>
         </div>
         <div class="card">
-          <div class="card-header"><span class="card-title">🚐 Gramado · Van / Motorhome / Trailer</span><span class="card-badge" style="background:var(--warn-lt);color:var(--warn)">por hospedagem</span></div>
+          <div class="card-header"><span class="card-title">🚐 Motorhome / Trailer</span><span class="card-badge" style="background:var(--warn-lt);color:var(--warn)">por hospedagem</span></div>
           <div style="padding:14px 20px 18px"><table style="width:100%"><thead><tr><th style="padding:0 0 10px">Temporada</th><th style="padding:0 0 10px;text-align:right">1 pessoa</th><th style="padding:0 0 10px;text-align:right">2 pessoas</th></tr></thead><tbody>
             <tr><td style="padding:9px 0;border-top:1px solid var(--border);font-size:13px">🌿 Baixa — 1 diária</td><td style="padding:9px 0;border-top:1px solid var(--border);text-align:right;font-weight:700">R$ 170</td><td style="padding:9px 0;border-top:1px solid var(--border);text-align:right;font-weight:700">R$ 210</td></tr>
             <tr><td style="padding:9px 0;border-top:1px solid var(--border);font-size:13px">🌿 Baixa — 2 diárias</td><td style="padding:9px 0;border-top:1px solid var(--border);text-align:right;font-weight:700">R$ 310</td><td style="padding:9px 0;border-top:1px solid var(--border);text-align:right;font-weight:700">R$ 390</td></tr>
@@ -739,7 +739,7 @@ tr:hover td{background:rgba(0,0,0,.02)}
             <option value="">Selecionar…</option>
             <option value="glamping">⛺ Glamping</option>
             <option value="barraca">🏕 Barraca</option>
-            <option value="motorhome">🚐 Gramado · Van / Motorhome / Trailer</option>
+            <option value="motorhome">🚐 Motorhome / Trailer</option>
           </select>
         </div>
         <div class="form-group">
@@ -1408,7 +1408,7 @@ function renderSpotMap(containerId,large=false){
   const sections=[
     {label:'🏔 Glamping (domes)',spots:ALL_SPOTS.glamping},
     {label:'🏕 Barracas',spots:ALL_SPOTS.barraca},
-    {label:'🚐 Gramado · Van / Motorhome / Trailer',spots:ALL_SPOTS.motorhome},
+    {label:'🚐 Motorhome / Trailer',spots:ALL_SPOTS.motorhome},
   ];
   el.innerHTML=sections.map(sec=>{
     const spotsHTML=sec.spots.map(s=>{
